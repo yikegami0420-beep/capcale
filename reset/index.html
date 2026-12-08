@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>パスワードの再設定 | カプカレ</title>
+<meta name="description" content="カプセルトイ（ガチャガチャ）の発売日がひと目でわかる、親子向けの発売カレンダーアプリ「カプカレ」">
+<link rel="icon" href="../favicon.png">
+<style>
+:root{--sky:#BFE3F0;--orange:#F26B3A;--navy:#1F2A44;--cream:#FFF8EE;--gray:#60646C}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--navy);background:var(--sky);line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+header img{width:64px;height:64px;border-radius:16px}
+header .name{font-size:28px;font-weight:900;color:var(--orange);line-height:1.2}
+header .tag{font-size:14px;color:var(--navy)}
+.card{background:var(--cream);border-radius:24px;padding:24px 22px;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 8px}
+h2{font-size:18px;margin:22px 0 4px}
+h2:first-child{margin-top:0}
+p{margin:4px 0;white-space:pre-line}
+ul{margin:4px 0;padding-left:1.3em}
+a{color:var(--orange)}
+.mail{display:inline-block;background:var(--orange);color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:999px;margin-top:6px}
+.note{font-size:13px;color:var(--gray)}
+footer{text-align:center;font-size:13px}
+footer a{margin:0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="../icon.png" alt="カプカレのアイコン"><div><div class="name">カプカレ</div><div class="tag">ガチャの発売日が、ひと目でわかる</div></div></header>
+
+<div class="card" id="form" style="display:none">
+<h1>新しいパスワードを決めてください</h1>
+<p>6文字以上で入力してください。</p>
+<p><input id="pw1" type="password" autocomplete="new-password" placeholder="新しいパスワード" style="width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid #ccc;margin-top:8px"></p>
+<p><input id="pw2" type="password" autocomplete="new-password" placeholder="もう一度入力" style="width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid #ccc;margin-top:8px"></p>
+<p id="msg" style="color:#D33A2C"></p>
+<button id="save" class="mail" style="border:0;font-size:16px;cursor:pointer">パスワードを変更する</button>
+</div>
+<div class="card" id="done" style="display:none">
+<h1>パスワードを変更しました</h1>
+<p>カプカレのアプリに戻って、新しいパスワードでログインしてください。</p>
+</div>
+<div class="card" id="ng" style="display:none">
+<h1>リンクの有効期限が切れています</h1>
+<p>再設定メールのリンクが古くなっているか、すでに使われています。</p>
+<p>アプリのログイン画面の「パスワードを忘れた方はこちら」から、もう一度メールを送ってください。</p>
+</div>
+<div class="card" id="wait"><p>読み込み中…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id) => { ['form','done','ng','wait'].forEach(k => $(k).style.display = (k === id ? 'block' : 'none')); };
+if (/error/.test(location.hash + location.search)) { show('ng'); }
+else {
+  const client = supabase.createClient('https://hpqwsmocucsktgkhqnhi.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwcXdzbW9jdWNza3Rna2hxbmhpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ0MDg0NjYsImV4cCI6MjA5OTk4NDQ2Nn0.VFSlPBKh_Iql-BIeK7VkpaM2tU8JXer0iun3V95tDTM', { auth: { detectSessionInUrl: true, persistSession: false, flowType: 'implicit' } });
+  let ready = false;
+  client.auth.onAuthStateChange((event, session) => { if (session && !ready) { ready = true; show('form'); } });
+  setTimeout(async () => {
+    const { data } = await client.auth.getSession();
+    if (data.session) { ready = true; show('form'); } else if (!ready) { show('ng'); }
+  }, 2500);
+  $('save').onclick = async () => {
+    const a = $('pw1').value, b = $('pw2').value;
+    if (a.length < 6) { $('msg').textContent = 'パスワードは6文字以上にしてください。'; return; }
+    if (a !== b) { $('msg').textContent = '2つのパスワードが同じではありません。'; return; }
+    $('save').disabled = true; $('msg').textContent = '';
+    const { error } = await client.auth.updateUser({ password: a });
+    $('save').disabled = false;
+    if (error) { $('msg').textContent = 'うまくいきませんでした。もう一度お試しください。（' + error.message + '）'; }
+    else { await client.auth.signOut(); show('done'); }
+  };
+}
+</script>
+
+<footer><a href="../">サポート</a><a href="../privacy/">プライバシーポリシー</a><p class="note">© 2026 カプカレ</p></footer>
+</div>
+</body>
+</html>

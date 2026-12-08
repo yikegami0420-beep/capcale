@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登録が完了しました | カプカレ</title>
+<meta name="description" content="カプセルトイ（ガチャガチャ）の発売日がひと目でわかる、親子向けの発売カレンダーアプリ「カプカレ」">
+<link rel="icon" href="../favicon.png">
+<style>
+:root{--sky:#BFE3F0;--orange:#F26B3A;--navy:#1F2A44;--cream:#FFF8EE;--gray:#60646C}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:var(--navy);background:var(--sky);line-height:1.8}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+header img{width:64px;height:64px;border-radius:16px}
+header .name{font-size:28px;font-weight:900;color:var(--orange);line-height:1.2}
+header .tag{font-size:14px;color:var(--navy)}
+.card{background:var(--cream);border-radius:24px;padding:24px 22px;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 8px}
+h2{font-size:18px;margin:22px 0 4px}
+h2:first-child{margin-top:0}
+p{margin:4px 0;white-space:pre-line}
+ul{margin:4px 0;padding-left:1.3em}
+a{color:var(--orange)}
+.mail{display:inline-block;background:var(--orange);color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:999px;margin-top:6px}
+.note{font-size:13px;color:var(--gray)}
+footer{text-align:center;font-size:13px}
+footer a{margin:0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="../icon.png" alt="カプカレのアイコン"><div><div class="name">カプカレ</div><div class="tag">ガチャの発売日が、ひと目でわかる</div></div></header>
+
+<div class="card" id="ok">
+<h1>登録が完了しました</h1>
+<p>メールアドレスの確認ができました。</p>
+<p>カプカレのアプリに戻って、登録したメールアドレスとパスワードでログインしてください。</p>
+</div>
+<div class="card" id="ng" style="display:none">
+<h1>リンクの有効期限が切れています</h1>
+<p>確認メールのリンクが古くなっているか、すでに使われています。</p>
+<p>アプリでもう一度ログインしてみてください。ログインできない場合は、新規登録をやり直すか、下のメールアドレスまでご連絡ください。</p>
+<a class="mail" href="mailto:capcale.app@gmail.com">capcale.app@gmail.com</a>
+</div>
+<script>
+if (/error/.test(location.hash + location.search)) {
+  document.getElementById('ok').style.display = 'none';
+  document.getElementById('ng').style.display = 'block';
+}
+</script>
+
+<footer><a href="../">サポート</a><a href="../privacy/">プライバシーポリシー</a><p class="note">© 2026 カプカレ</p></footer>
+</div>
+</body>
+</html>
