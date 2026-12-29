@@ -4,3 +4,5 @@
 
 - サポート: index.html
 - プライバシーポリシー: privacy/index.html
+- 登録完了: confirmed/index.html
+- パスワード再設定: reset/index.html
